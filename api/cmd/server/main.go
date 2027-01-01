@@ -2,12 +2,13 @@ package main
 
 import (
 	"context"
-	"encoding/json"
 	"log"
 	"net/http"
 	"os"
 
-	"github.com/suprimkhatri77/ticket-booking-system/api/db"
+	"github.com/suprimkhatri77/ticket-booking-system/api/internal/db"
+	"github.com/suprimkhatri77/ticket-booking-system/api/internal/events"
+	"github.com/suprimkhatri77/ticket-booking-system/api/internal/response"
 )
 
 func main() {
@@ -26,19 +27,19 @@ func main() {
 	}
 	defer pool.Close()
 
+	h := &events.Handler{
+		Pool: pool,
+	}
+
 	// initialize a new mux, it lets us create handlers, routes and calls necessary handlers based on the requested route.
 	mux := http.NewServeMux()
 
+	mux.HandleFunc("GET /events/{slug}", h.GetEventBySlug)
+
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
-		// headers must be set before WriteHeader, which sends them
-		w.Header().Set("content-type", "application/json")
-
-		// set the response status
-		w.WriteHeader(http.StatusOK)
-
 		// json response
-		json.NewEncoder(w).Encode(map[string]any{
-			"success": true,
+		response.JSON(w, http.StatusOK, response.APISuccessResponse{
+			Success: true,
 		})
 	})
 
