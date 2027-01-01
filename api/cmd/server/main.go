@@ -1,12 +1,25 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"log"
 	"net/http"
+	"os"
+
+	"github.com/suprimkhatri77/ticket-booking-system/api/db"
 )
 
 func main() {
+
+	ctx := context.Background()
+
+	pool, err := db.New(ctx, os.Getenv("DATABASE_URL"))
+	if err != nil {
+		log.Fatalf("failed to connect to database: %v", err)
+	}
+	defer pool.Close()
+
 	// initialize a new mux, it lets us create handlers, routes and calls necessary handlers based on the requested route.
 	mux := http.NewServeMux()
 
