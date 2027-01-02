@@ -2,6 +2,9 @@ include .env
 export
 
 run:
-	cd api && go run cmd/server/main.go
+	cd api && go run ./cmd/server
 
-.PHONY: run
+dev:
+	cd api && air
+
+.PHONY: run dev
